@@ -39,6 +39,10 @@
   .card.collapsed>*:not(h2){display:none!important}
   .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .checkcell{text-align:center}
+  .grid{table-layout:fixed}
+  .grid th:first-child,.grid td:first-child{width:24%}
+  .grid th:not(:first-child),.grid td:not(:first-child){width:12.66%}
+  .grid td:not(:first-child){text-align:center}
   input[type=checkbox]{width:auto;transform:scale(1.25)}
 </style>
 </head>
@@ -134,7 +138,7 @@
       </div>
       <p class="muted">1. Select a term &nbsp; 2. Weeks generate automatically (starting Friday) &nbsp; 3. Select a week &nbsp; 4. Tick checkboxes to mark coaches present &nbsp; 5. Payroll updates automatically</p>
       <div style="overflow-x:auto">
-      <table>
+      <table class="grid">
         <thead><tr><th>Coach</th><th class="checkcell">Fri</th><th class="checkcell">Sat (Toddlers)</th><th class="checkcell">Sat (AH)</th><th class="checkcell">Mon</th><th class="checkcell">Tue</th><th class="checkcell">Wed</th></tr></thead>
         <tbody id="attBody"><tr><td colspan="7" class="muted">Select a term and week.</td></tr></tbody>
       </table>
@@ -151,15 +155,6 @@
         <thead><tr><th>Coach</th><th>Total Pay</th></tr></thead>
         <tbody id="payBody"><tr><td colspan="2" class="muted">Select a term and week.</td></tr></tbody>
         <tfoot><tr><th>Grand Total</th><th id="payGrand">$0.00</th></tr></tfoot>
-      </table>
-    </div>
-
-    <div class="card">
-      <h2>Payroll Summary — Whole Term</h2>
-      <table>
-        <thead><tr><th>Coach</th><th>Total Pay</th></tr></thead>
-        <tbody id="payTermBody"><tr><td colspan="2" class="muted">Select a term.</td></tr></tbody>
-        <tfoot><tr><th>Grand Total</th><th id="payTermGrand">$0.00</th></tr></tfoot>
       </table>
     </div>
 
@@ -404,34 +399,19 @@ function renderPayroll(){
     if(!active.length) tb.innerHTML='<tr><td colspan="2" class="muted">No active coaches.</td></tr>';
   } else tb.innerHTML='<tr><td colspan="2" class="muted">Select a term and week.</td></tr>';
   $("payGrand").textContent=money(grand);
-
-  const tb2=$("payTermBody"); tb2.innerHTML=""; let grand2=0;
-  if(termId){
-    const weeks=weeksFor(terms.find(t=>t.id===termId));
-    active.forEach(c=>{
-      let days=0; weeks.forEach(w=>{ days+=daysFor(termId,w.n,c.id).length; });
-      const pay=days*Number(c.rate||0); grand2+=pay;
-      const tr=document.createElement("tr"); tr.innerHTML=`<td></td><td>${money(pay)}</td>`; tr.children[0].textContent=c.name||""; tb2.appendChild(tr);
-    });
-    if(!active.length) tb2.innerHTML='<tr><td colspan="2" class="muted">No active coaches.</td></tr>';
-  } else tb2.innerHTML='<tr><td colspan="2" class="muted">Select a term.</td></tr>';
-  $("payTermGrand").textContent=money(grand2);
 }
 
-// Collapsible sections: click a section heading to minimise/expand it.
-// The open/closed state of each section is remembered on this device.
+// Collapsible sections: only Coach Management and Term Management.
+// Both start minimised on every load; click the heading to open/close.
 document.querySelectorAll("#appView .card").forEach(card=>{
   const h=card.querySelector("h2"); if(!h) return;
+  const title=h.textContent.trim();
+  if(title!=="Coach Management"&&title!=="Term Management") return;
   card.classList.add("collapsible");
   const chev=document.createElement("span"); chev.className="chev"; h.appendChild(chev);
-  const key="collapse:"+h.textContent.trim();
   const apply=closed=>{ card.classList.toggle("collapsed",closed); chev.textContent=closed?"▶":"▼"; };
-  apply(localStorage.getItem(key)==="1");
-  h.addEventListener("click",()=>{
-    const closed=!card.classList.contains("collapsed");
-    apply(closed);
-    try{ localStorage.setItem(key,closed?"1":"0"); }catch(e){}
-  });
+  apply(true);
+  h.addEventListener("click",()=>apply(!card.classList.contains("collapsed")));
 });
 </script>
 </body>
