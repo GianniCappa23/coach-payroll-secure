@@ -36,7 +36,9 @@
   .card.collapsible>h2{cursor:pointer;user-select:none}
   .card.collapsible>h2 .chev{float:right;color:var(--muted);font-size:.9em}
   .card.collapsed>h2{margin-bottom:0}
-  .card.collapsed>*:not(h2){display:none!important}
+  .cbody{overflow:hidden;transition:max-height .38s ease,opacity .3s ease}
+  @keyframes riseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  #appView .card{animation:riseIn .35s ease both}
   .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .checkcell{text-align:center}
   .grid{table-layout:fixed}
@@ -402,16 +404,31 @@ function renderPayroll(){
 }
 
 // Collapsible sections: only Coach Management and Term Management.
-// Both start minimised on every load; click the heading to open/close.
+// Both start minimised on every load; clicking the heading opens/closes
+// them with a smooth slide + fade animation.
 document.querySelectorAll("#appView .card").forEach(card=>{
   const h=card.querySelector("h2"); if(!h) return;
   const title=h.textContent.trim();
   if(title!=="Coach Management"&&title!=="Term Management") return;
   card.classList.add("collapsible");
+  const body=document.createElement("div"); body.className="cbody";
+  [...card.children].forEach(ch=>{ if(ch!==h) body.appendChild(ch); });
+  card.appendChild(body);
   const chev=document.createElement("span"); chev.className="chev"; h.appendChild(chev);
-  const apply=closed=>{ card.classList.toggle("collapsed",closed); chev.textContent=closed?"▶":"▼"; };
-  apply(true);
-  h.addEventListener("click",()=>apply(!card.classList.contains("collapsed")));
+  let open=false;
+  const render=()=>{ chev.textContent=open?"▼":"▶"; card.classList.toggle("collapsed",!open); };
+  body.style.maxHeight="0px"; body.style.opacity="0"; render();
+  h.addEventListener("click",()=>{
+    open=!open; render();
+    if(open){
+      body.style.maxHeight=body.scrollHeight+"px"; body.style.opacity="1";
+      const te=e=>{ if(e.propertyName==="max-height"){ if(open) body.style.maxHeight="none"; body.removeEventListener("transitionend",te); } };
+      body.addEventListener("transitionend",te);
+    }else{
+      body.style.maxHeight=body.scrollHeight+"px";
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{ body.style.maxHeight="0px"; body.style.opacity="0"; }));
+    }
+  });
 });
 </script>
 </body>
