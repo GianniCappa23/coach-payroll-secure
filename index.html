@@ -428,7 +428,7 @@ $("copyBtn").addEventListener("click", async ()=>{
     const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
     document.execCommand("copy"); ta.remove();
   }
-  msg.textContent="Copied — ready to paste into your email.";
+  msg.textContent="Copied — ready to paste!";
   setTimeout(()=>{ msg.textContent=""; },4000);
 });
 
