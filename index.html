@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Craigieburn Eagles Coach Payroll</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏀</text></svg>">
+<style>
+  :root{--brown:#8B4513;--green:#006400;--choc:#D2691E;--bg:#121212;--card:#1e1e1e;--text:#E8E8E8;--muted:#aaa;--line:#333}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:16px}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-size:1.5rem;margin:.2em 0;color:#fff}
+  h2{font-size:1.15rem;margin:0 0 10px;color:var(--choc)}
+  .sub{color:var(--muted);margin:.2em 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:8px 0 4px}
+  input,select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#181818;color:var(--text)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.row{grid-template-columns:1fr}}
+  button{background:var(--green);color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:600}
+  button.secondary{background:#333}
+  button.danger{background:#7a1f1f}
+  button.small{padding:5px 9px;font-size:.8rem}
+  button:hover{opacity:.9}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;font-size:.92rem;vertical-align:top}
+  th{color:var(--muted)}
+  .hidden{display:none!important}
+  .center{text-align:center;padding:48px 16px}
+  .google-btn{background:#fff;color:#222;display:inline-flex;align-items:center;gap:10px;font-size:1rem;padding:12px 20px}
+  .err{color:#ff8a80;white-space:pre-wrap}
+  .ok{color:#8be28b}
+  .muted{color:var(--muted);font-size:.88rem}
+  .details{background:#181818;border-radius:8px;padding:8px 10px;margin-top:6px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .checkcell{text-align:center}
+  input[type=checkbox]{width:auto;transform:scale(1.25)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <div id="loginView" class="card center">
+    <div style="font-size:2.4rem">🏀</div>
+    <h1>Craigieburn Eagles Coach Payroll</h1>
+    <p class="sub">Private system — sign in to continue.</p>
+    <button id="loginBtn" class="google-btn">Sign in with Google</button>
+    <p id="loginMsg" class="err"></p>
+    <p class="muted">Access is restricted to the authorised account only.</p>
+  </div>
+
+  <!-- APP -->
+  <div id="appView" class="hidden">
+    <div class="topbar">
+      <div>
+        <h1>🏀 Craigieburn Eagles Coach Payroll System</h1>
+        <p class="sub">Professional Coach Management &amp; Payroll Calculator</p>
+      </div>
+      <div>
+        <span id="userEmail" class="muted"></span><br>
+        <button id="logoutBtn" class="secondary small">Sign out</button>
+      </div>
+    </div>
+    <p id="statusLine" class="ok">🟢 System Online</p>
+
+    <div class="card">
+      <h2>ℹ️ How Attendance Works</h2>
+      <p class="muted">Select a term to generate weeks automatically. The payroll cycle starts on Friday with 6 sessions: Friday, Saturday (Toddlers), Saturday (AH), Monday, Tuesday, Wednesday. Inactive coaches are hidden.</p>
+    </div>
+
+    <!-- COACHES -->
+    <div class="card">
+      <h2>Coach Management</h2>
+      <form id="coachForm">
+        <input type="hidden" id="coachId">
+        <div class="row">
+          <div><label>Coach Name *</label><input id="coachName" required></div>
+          <div><label>Hourly Rate ($) *</label><input id="coachRate" type="number" step="0.01" min="0" required></div>
+        </div>
+        <div class="row">
+          <div><label>Email Address</label><input id="coachEmail" type="email"></div>
+          <div><label>Phone Number</label><input id="coachPhone"></div>
+        </div>
+        <label><input type="checkbox" id="coachInactive"> Mark as Inactive</label>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button type="submit">💾 Save Coach</button>
+          <button type="button" class="secondary" id="coachClear">🗑️ Clear Form</button>
+        </div>
+        <p id="coachMsg" class="err"></p>
+      </form>
+      <table>
+        <thead><tr><th>Name</th><th>Rate</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="coachList"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- TERMS -->
+    <div class="card">
+      <h2>Term Management</h2>
+      <form id="termForm">
+        <input type="hidden" id="termId">
+        <div class="row">
+          <div><label>Term Name *</label><input id="termName" required></div>
+          <div></div>
+        </div>
+        <div class="row">
+          <div><label>Start Date *</label><input id="termStart" type="date" required></div>
+          <div><label>End Date *</label><input id="termEnd" type="date" required></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button type="submit">💾 Save Term</button>
+          <button type="button" class="secondary" id="termClear">🗑️ Clear Form</button>
+        </div>
+        <p id="termMsg" class="err"></p>
+      </form>
+      <table>
+        <thead><tr><th>Term</th><th>Start</th><th>End</th><th>Actions</th></tr></thead>
+        <tbody id="termList"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="card">
+      <h2>Attendance Tracking</h2>
+      <div class="row">
+        <div><label>Select Term</label><select id="attTerm"></select></div>
+        <div><label>Select Week</label><select id="attWeek"></select></div>
+      </div>
+      <p class="muted">1. Select a term &nbsp; 2. Weeks generate automatically (starting Friday) &nbsp; 3. Select a week &nbsp; 4. Tick checkboxes to mark coaches present &nbsp; 5. Payroll updates automatically</p>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Coach</th><th class="checkcell">Fri</th><th class="checkcell">Sat (Toddlers)</th><th class="checkcell">Sat (AH)</th><th class="checkcell">Mon</th><th class="checkcell">Tue</th><th class="checkcell">Wed</th></tr></thead>
+        <tbody id="attBody"><tr><td colspan="7" class="muted">Select a term and week.</td></tr></tbody>
+      </table>
+      </div>
+      <div style="margin-top:10px"><button type="button" class="danger" id="attClear">Clear All (this week)</button></div>
+      <p id="attMsg" class="err"></p>
+    </div>
+
+    <!-- PAYROLL -->
+    <div class="card">
+      <h2>Payroll Summary — Selected Week</h2>
+      <p class="muted">Payroll is calculated automatically based on attendance. Inactive coaches are hidden from payroll. (Days Present) × (Hourly Rate) = Total Pay.</p>
+      <table>
+        <thead><tr><th>Coach</th><th>Total Pay</th></tr></thead>
+        <tbody id="payBody"><tr><td colspan="2" class="muted">Select a term and week.</td></tr></tbody>
+        <tfoot><tr><th>Grand Total</th><th id="payGrand">$0.00</th></tr></tfoot>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Payroll Summary — Whole Term</h2>
+      <table>
+        <thead><tr><th>Coach</th><th>Total Pay</th></tr></thead>
+        <tbody id="payTermBody"><tr><td colspan="2" class="muted">Select a term.</td></tr></tbody>
+        <tfoot><tr><th>Grand Total</th><th id="payTermGrand">$0.00</th></tr></tfoot>
+      </table>
+    </div>
+
+    <p class="muted" style="text-align:center">🏀 Craigieburn Eagles Coach Payroll System | Version 4.0 (Secure)<br>Data is securely stored in Firebase | Works on all devices<br>To save as app: Safari → Share → Add to Home Screen</p>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, setDoc, updateDoc, deleteDoc, doc, deleteField } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// Firebase web config — public client identifier for this project (security comes from Auth + Firestore rules, not from hiding this).
+const firebaseConfig = {
+  apiKey: "AIzaSyCsLQ9fPQ0nvbPVkXNMqDfCJNwmDvA7n14",
+  authDomain: "coach-payroll.firebaseapp.com",
+  projectId: "coach-payroll",
+  storageBucket: "coach-payroll.firebasestorage.app",
+  messagingSenderId: "830720328370",
+  appId: "1:830720328370:web:084c650764f4b93af27fab"
+};
+const ALLOWED_EMAIL = "giannicapomolla@gmail.com";
+const SESSIONS = [
+  {key:"fri", label:"Fri"},
+  {key:"satToddlers", label:"Sat (Toddlers)"},
+  {key:"satAH", label:"Sat (AH)"},
+  {key:"mon", label:"Mon"},
+  {key:"tue", label:"Tue"},
+  {key:"wed", label:"Wed"}
+];
+const SESSION_KEYS = SESSIONS.map(s=>s.key);
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const money = n => "$" + Number(n||0).toFixed(2);
+const nowISO = () => new Date().toISOString();
+
+let coaches = [];   // {id,name,rate,email,phone,inactive}
+let terms = [];     // {id,name,start,end}
+let attendance = {}; // docId -> {sessionKey:1}
+let started = false;
+
+$("loginBtn").addEventListener("click", async () => {
+  $("loginMsg").textContent = "";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e){ $("loginMsg").textContent = "Sign-in failed: " + e.message; }
+});
+$("logoutBtn").addEventListener("click", () => signOut(auth));
+
+onAuthStateChanged(auth, async (user) => {
+  if (user && user.email === ALLOWED_EMAIL) {
+    $("loginView").classList.add("hidden");
+    $("appView").classList.remove("hidden");
+    $("userEmail").textContent = user.email;
+    if (!started) { started = true; await loadAll(); }
+  } else {
+    if (user) { $("loginMsg").textContent = "That account is not authorised for this system."; await signOut(auth); }
+    $("appView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+    started = false;
+  }
+});
+
+async function loadAll(){
+  await Promise.all([loadCoaches(), loadTerms(), loadAttendance()]);
+  renderAttendance(); renderPayroll();
+}
+async function loadCoaches(){
+  const snap = await getDocs(collection(db,"coaches"));
+  coaches = snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  renderCoaches();
+}
+async function loadTerms(){
+  const snap = await getDocs(collection(db,"terms"));
+  terms = snap.docs.map(d=>({id:d.id, ...d.data()})).sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  renderTerms(); fillTermSelect();
+}
+async function loadAttendance(){
+  const snap = await getDocs(collection(db,"attendance"));
+  attendance = {};
+  snap.docs.forEach(d=>{ attendance[d.id] = d.data(); });
+}
+
+function renderCoaches(){
+  const tb = $("coachList"); tb.innerHTML = "";
+  if(!coaches.length){ tb.innerHTML = '<tr><td colspan="4" class="muted">No coaches yet.</td></tr>'; return; }
+  coaches.forEach(c=>{
+    const tr = document.createElement("tr");
+    const status = c.inactive ? "Inactive" : "Active";
+    tr.innerHTML = `<td></td><td>${money(c.rate)}</td><td>${status}</td>
+      <td>
+        <button class="small secondary" data-act="edit">Edit</button>
+        <button class="small danger" data-act="del">Delete</button>
+        <button class="small secondary" data-act="det">▼ Details</button>
+        <label style="display:inline"><input type="checkbox" data-act="inact" ${c.inactive?"checked":""}> Inactive</label>
+        <div class="details hidden"></div>
+      </td>`;
+    tr.children[0].textContent = c.name || "";
+    const det = tr.querySelector(".details");
+    det.textContent = `Email: ${c.email||"—"}  •  Phone: ${c.phone||"—"}`;
+    tr.querySelector('[data-act="det"]').onclick = ()=>det.classList.toggle("hidden");
+    tr.querySelector('[data-act="edit"]').onclick = ()=>{
+      $("coachId").value=c.id; $("coachName").value=c.name||""; $("coachRate").value=c.rate??"";
+      $("coachEmail").value=c.email||""; $("coachPhone").value=c.phone||""; $("coachInactive").checked=!!c.inactive;
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    tr.querySelector('[data-act="del"]').onclick = async ()=>{
+      if(confirm(`Delete coach ${c.name}? This cannot be undone.`)){ await deleteDoc(doc(db,"coaches",c.id)); await loadCoaches(); renderAttendance(); renderPayroll(); }
+    };
+    tr.querySelector('[data-act="inact"]').onchange = async (e)=>{
+      await updateDoc(doc(db,"coaches",c.id), {inactive: e.target.checked, updatedAt: nowISO()});
+      await loadCoaches(); renderAttendance(); renderPayroll();
+    };
+    tb.appendChild(tr);
+  });
+}
+$("coachForm").addEventListener("submit", async (e)=>{
+  e.preventDefault(); $("coachMsg").textContent="";
+  const data = { name: $("coachName").value.trim(), rate: Number($("coachRate").value), email: $("coachEmail").value.trim(), phone: $("coachPhone").value.trim(), inactive: $("coachInactive").checked, updatedAt: nowISO() };
+  try{
+    const id = $("coachId").value;
+    if(id) await updateDoc(doc(db,"coaches",id), data); else await addDoc(collection(db,"coaches"), data);
+    e.target.reset(); $("coachId").value="";
+    await loadCoaches(); renderAttendance(); renderPayroll();
+  }catch(err){ $("coachMsg").textContent = err.message; }
+});
+$("coachClear").onclick = ()=>{ $("coachForm").reset(); $("coachId").value=""; };
+
+function renderTerms(){
+  const tb = $("termList"); tb.innerHTML="";
+  if(!terms.length){ tb.innerHTML='<tr><td colspan="4" class="muted">No terms yet.</td></tr>'; return; }
+  terms.forEach(t=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML = `<td></td><td>${t.start||""}</td><td>${t.end||""}</td>
+      <td><button class="small secondary" data-act="edit">Edit</button> <button class="small danger" data-act="del">Delete</button></td>`;
+    tr.children[0].textContent = t.name||"";
+    tr.querySelector('[data-act="edit"]').onclick=()=>{
+      $("termId").value=t.id; $("termName").value=t.name||""; $("termStart").value=t.start||""; $("termEnd").value=t.end||"";
+    };
+    tr.querySelector('[data-act="del"]').onclick=async()=>{
+      if(confirm(`Delete term ${t.name}? Attendance records for this term will no longer be shown. This cannot be undone.`)){ await deleteDoc(doc(db,"terms",t.id)); await loadTerms(); renderAttendance(); renderPayroll(); }
+    };
+    tb.appendChild(tr);
+  });
+}
+$("termForm").addEventListener("submit", async (e)=>{
+  e.preventDefault(); $("termMsg").textContent="";
+  const data = { name: $("termName").value.trim(), start: $("termStart").value, end: $("termEnd").value, updatedAt: nowISO() };
+  try{
+    const id=$("termId").value;
+    if(id) await updateDoc(doc(db,"terms",id), data); else await addDoc(collection(db,"terms"), data);
+    e.target.reset(); $("termId").value="";
+    await loadTerms(); renderAttendance(); renderPayroll();
+  }catch(err){ $("termMsg").textContent = err.message; }
+});
+$("termClear").onclick=()=>{ $("termForm").reset(); $("termId").value=""; };
+
+function fillTermSelect(){
+  const sel=$("attTerm"); const prev=sel.value;
+  sel.innerHTML='<option value="">Select a term...</option>';
+  terms.forEach(t=>{ const o=document.createElement("option"); o.value=t.id; o.textContent=t.name; sel.appendChild(o); });
+  if(terms.some(t=>t.id===prev)) sel.value=prev;
+  fillWeekSelect();
+}
+function weeksFor(term){
+  if(!term) return [];
+  const start=new Date(term.start+"T00:00:00"); const end=new Date(term.end+"T00:00:00");
+  if(isNaN(start)||isNaN(end)) return [];
+  const weeks=[]; let n=1; const cur=new Date(start);
+  while(cur<=end){
+    const wEnd=new Date(cur); wEnd.setDate(wEnd.getDate()+6);
+    const shownEnd = wEnd>end? end : wEnd;
+    const fmt=d=>d.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
+    weeks.push({n, label:`Week ${n}: ${fmt(cur)} – ${fmt(shownEnd)}`});
+    cur.setDate(cur.getDate()+7); n++;
+  }
+  return weeks;
+}
+function fillWeekSelect(){
+  const term=terms.find(t=>t.id===$("attTerm").value);
+  const sel=$("attWeek"); const prev=sel.value;
+  sel.innerHTML='<option value="">Select a week...</option>';
+  weeksFor(term).forEach(w=>{ const o=document.createElement("option"); o.value=w.n; o.textContent=w.label; sel.appendChild(o); });
+  if([...sel.options].some(o=>o.value===prev)) sel.value=prev;
+}
+$("attTerm").addEventListener("change", ()=>{ fillWeekSelect(); renderAttendance(); renderPayroll(); });
+$("attWeek").addEventListener("change", ()=>{ renderAttendance(); renderPayroll(); });
+
+const attDocId = (termId, week, coachId) => `${termId}_week${week}_${coachId}`;
+function daysFor(termId, week, coachId){
+  const d = attendance[attDocId(termId,week,coachId)] || {};
+  return SESSION_KEYS.filter(k=>d[k]===1 || d[k]===true);
+}
+function renderAttendance(){
+  const termId=$("attTerm").value, week=$("attWeek").value;
+  const tb=$("attBody"); tb.innerHTML="";
+  if(!termId||!week){ tb.innerHTML='<tr><td colspan="7" class="muted">Select a term and week.</td></tr>'; return; }
+  const active=coaches.filter(c=>!c.inactive);
+  if(!active.length){ tb.innerHTML='<tr><td colspan="7" class="muted">No active coaches.</td></tr>'; return; }
+  active.forEach(c=>{
+    const tr=document.createElement("tr");
+    const td0=document.createElement("td"); td0.textContent=c.name||""; tr.appendChild(td0);
+    SESSIONS.forEach(s=>{
+      const td=document.createElement("td"); td.className="checkcell";
+      const cb=document.createElement("input"); cb.type="checkbox";
+      cb.checked = daysFor(termId,week,c.id).includes(s.key);
+      cb.onchange=async()=>{
+        const id=attDocId(termId,week,c.id);
+        try{
+          if(cb.checked){ await setDoc(doc(db,"attendance",id), {[s.key]:1}, {merge:true}); attendance[id]={...(attendance[id]||{}), [s.key]:1}; }
+          else { await setDoc(doc(db,"attendance",id), {[s.key]:deleteField()}, {merge:true}); if(attendance[id]) delete attendance[id][s.key]; }
+          renderPayroll();
+        }catch(err){ $("attMsg").textContent=err.message; cb.checked=!cb.checked; }
+      };
+      td.appendChild(cb); tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+$("attClear").onclick=async()=>{
+  const termId=$("attTerm").value, week=$("attWeek").value;
+  if(!termId||!week) return;
+  if(!confirm("Clear all attendance for this week? This cannot be undone.")) return;
+  for(const c of coaches){
+    const id=attDocId(termId,week,c.id);
+    if(attendance[id]){ await deleteDoc(doc(db,"attendance",id)); delete attendance[id]; }
+  }
+  renderAttendance(); renderPayroll();
+};
+
+function renderPayroll(){
+  const termId=$("attTerm").value, week=$("attWeek").value;
+  const tb=$("payBody"); tb.innerHTML=""; let grand=0;
+  const active=coaches.filter(c=>!c.inactive);
+  if(termId&&week){
+    active.forEach(c=>{
+      const days=daysFor(termId,week,c.id).length; const pay=days*Number(c.rate||0); grand+=pay;
+      const tr=document.createElement("tr"); tr.innerHTML=`<td></td><td>${money(pay)}</td>`; tr.children[0].textContent=c.name||""; tb.appendChild(tr);
+    });
+    if(!active.length) tb.innerHTML='<tr><td colspan="2" class="muted">No active coaches.</td></tr>';
+  } else tb.innerHTML='<tr><td colspan="2" class="muted">Select a term and week.</td></tr>';
+  $("payGrand").textContent=money(grand);
+
+  const tb2=$("payTermBody"); tb2.innerHTML=""; let grand2=0;
+  if(termId){
+    const weeks=weeksFor(terms.find(t=>t.id===termId));
+    active.forEach(c=>{
+      let days=0; weeks.forEach(w=>{ days+=daysFor(termId,w.n,c.id).length; });
+      const pay=days*Number(c.rate||0); grand2+=pay;
+      const tr=document.createElement("tr"); tr.innerHTML=`<td></td><td>${money(pay)}</td>`; tr.children[0].textContent=c.name||""; tb2.appendChild(tr);
+    });
+    if(!active.length) tb2.innerHTML='<tr><td colspan="2" class="muted">No active coaches.</td></tr>';
+  } else tb2.innerHTML='<tr><td colspan="2" class="muted">Select a term.</td></tr>';
+  $("payTermGrand").textContent=money(grand2);
+}
+</script>
+</body>
+</html>
