@@ -33,6 +33,10 @@
   .ok{color:#8be28b}
   .muted{color:var(--muted);font-size:.88rem}
   .details{background:#181818;border-radius:8px;padding:8px 10px;margin-top:6px}
+  .card.collapsible>h2{cursor:pointer;user-select:none}
+  .card.collapsible>h2 .chev{float:right;color:var(--muted);font-size:.9em}
+  .card.collapsed>h2{margin-bottom:0}
+  .card.collapsed>*:not(h2){display:none!important}
   .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .checkcell{text-align:center}
   input[type=checkbox]{width:auto;transform:scale(1.25)}
@@ -413,6 +417,22 @@ function renderPayroll(){
   } else tb2.innerHTML='<tr><td colspan="2" class="muted">Select a term.</td></tr>';
   $("payTermGrand").textContent=money(grand2);
 }
+
+// Collapsible sections: click a section heading to minimise/expand it.
+// The open/closed state of each section is remembered on this device.
+document.querySelectorAll("#appView .card").forEach(card=>{
+  const h=card.querySelector("h2"); if(!h) return;
+  card.classList.add("collapsible");
+  const chev=document.createElement("span"); chev.className="chev"; h.appendChild(chev);
+  const key="collapse:"+h.textContent.trim();
+  const apply=closed=>{ card.classList.toggle("collapsed",closed); chev.textContent=closed?"▶":"▼"; };
+  apply(localStorage.getItem(key)==="1");
+  h.addEventListener("click",()=>{
+    const closed=!card.classList.contains("collapsed");
+    apply(closed);
+    try{ localStorage.setItem(key,closed?"1":"0"); }catch(e){}
+  });
+});
 </script>
 </body>
 </html>
